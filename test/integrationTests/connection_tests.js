@@ -1,4 +1,3 @@
-
 /**
  * Connection indicator (#231):
  * info.connection indicates whether the adapter is running.
@@ -25,9 +24,7 @@ async function startFakeMiner() {
         socket.on('data', () => socket.end(JSON.stringify(summaryVersionFixture)));
     });
 
-    await new Promise(resolve =>
-        server.listen(0, '127.0.0.1', () => resolve(undefined)),
-    );
+    await new Promise(resolve => server.listen(0, '127.0.0.1', () => resolve(undefined)));
 
     return {
         port: /** @type {net.AddressInfo} */ (server.address()).port,
@@ -61,9 +58,7 @@ async function waitForState(harness, id, expected, timeoutMs) {
         await new Promise(resolve => setTimeout(resolve, 200));
     }
 
-    throw new Error(
-        `${id} did not become ${expected} within ${timeoutMs}ms (last value: ${state && state.val})`,
-    );
+    throw new Error(`${id} did not become ${expected} within ${timeoutMs}ms (last value: ${state && state.val})`);
 }
 
 exports.runTests = function (suite) {
@@ -102,28 +97,13 @@ exports.runTests = function (suite) {
             await harness.startAdapterAndWait();
 
             // Adapter must be connected
-            await waitForState(
-                harness,
-                'miner.0.info.connection',
-                true,
-                10_000,
-            );
+            await waitForState(harness, 'miner.0.info.connection', true, 10_000);
 
             // Miner must be online
-            await waitForState(
-                harness,
-                'miner.0.miner.it-cgminer.info.online',
-                true,
-                10_000,
-            );
+            await waitForState(harness, 'miner.0.miner.it-cgminer.info.online', true, 10_000);
 
             // Reachable miner must appear in the separate list
-            await waitForState(
-                harness,
-                'miner.0.info.connectedMiners',
-                'integration test miner',
-                5_000,
-            );
+            await waitForState(harness, 'miner.0.info.connectedMiners', 'integration test miner', 5_000);
         }).timeout(30_000);
 
         it('keeps adapter connected when all miners are offline', async () => {
@@ -131,28 +111,13 @@ exports.runTests = function (suite) {
             await miner.stop();
 
             // Miner should become offline after failed polls
-            await waitForState(
-                harness,
-                'miner.0.miner.it-cgminer.info.online',
-                false,
-                20_000,
-            );
+            await waitForState(harness, 'miner.0.miner.it-cgminer.info.online', false, 20_000);
 
             // Reachable miner list must become empty
-            await waitForState(
-                harness,
-                'miner.0.info.connectedMiners',
-                '',
-                5_000,
-            );
+            await waitForState(harness, 'miner.0.info.connectedMiners', '', 5_000);
 
             // Adapter must remain connected despite offline miner
-            await waitForState(
-                harness,
-                'miner.0.info.connection',
-                true,
-                5_000,
-            );
+            await waitForState(harness, 'miner.0.info.connection', true, 5_000);
         }).timeout(30_000);
     });
 };
